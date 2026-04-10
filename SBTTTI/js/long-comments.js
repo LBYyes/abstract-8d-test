@@ -133,6 +133,29 @@ var LONG_COMMENT_PARAGRAPHS = {
   默认_bal: "八根线都不极端，我更像处在「可调配区间」：没被某一轴绑架，也不代表我没性格。把这次结果当快照就好——下一局情境一变，我也会变。重要的是别用一张图钉死自己。"
 };
 
+/** 第二维度旁白：按分数第二高的极，补一句「次主导」体感 */
+function getSecondLayerLine(scores) {
+  var arr = DIMENSIONS.map(function (d) {
+    return { k: d.key, v: scores[d.key] || 0 };
+  });
+  arr.sort(function (a, b) { return b.v - a.v; });
+  var second = arr[1];
+  if (!second) return "";
+  var lines = {
+    YWP: "第二显眼的是「欲望派」——像心里还有另一支麦克风在排队，只是没抢过第一顺位。",
+    QXY: "「清心向」也排得上号：我不是冷，是克制在加班，冲动在排号。",
+    SNB: "「社牛」侧也不弱：我像在人群里开了省电模式，但偶尔切满格。",
+    SHK: "「社恐」也占一席：不是讨厌人，是社交像高帧游戏，显卡会烫。",
+    JUJ: "「卷王」线也在发力：焦虑和责任经常互相踢皮球，我负责捡。",
+    BAL: "「摆烂」侧也有戏份：躺平不是态度，是战术性回血，别误判。",
+    ZHX: "「抽象怪」紧随其后：脑子像弹幕网站，正经话需要单独开窗口。",
+    WEN: "「正经人」也不缺席：我离谱的时候，会自己把自己拉回人行道。"
+  };
+  var line = lines[second.k];
+  if (!line) return "";
+  return "\n\n" + line;
+}
+
 function getLongCommentTail(topName, topScore, zodiac) {
   var seed = (topName && topName.length ? topName.charCodeAt(0) : 0) + (zodiac && zodiac.length ? zodiac.charCodeAt(0) : 0) + (topScore % 7);
   var tails = [
@@ -149,5 +172,5 @@ function getLongCommentParagraph(zodiac, scores) {
   var key = prefix + "_" + arch;
   var text = LONG_COMMENT_PARAGRAPHS[key] || LONG_COMMENT_PARAGRAPHS["默认_" + arch] || LONG_COMMENT_PARAGRAPHS["默认_bal"];
   var top = getTopDimForLongComment(scores);
-  return text + getLongCommentTail(top.name, top.score, zodiac || "");
+  return text + getSecondLayerLine(scores) + getLongCommentTail(top.name, top.score, zodiac || "");
 }

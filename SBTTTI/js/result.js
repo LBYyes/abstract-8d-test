@@ -4,12 +4,6 @@
   function generateTags(scores) {
     const tags = [];
 
-    TAG_RULES.single.forEach(function (rule) {
-      var val = scores[rule.dimension];
-      if (rule.min !== undefined && val >= rule.min) tags.push(rule.tag);
-      if (rule.max !== undefined && val <= rule.max) tags.push(rule.tag);
-    });
-
     TAG_RULES.combo.forEach(function (rule) {
       const match = rule.conditions.every(function (cond) {
         const val = scores[cond.dimension];
@@ -18,6 +12,14 @@
         return true;
       });
       if (match) tags.push(rule.tag);
+    });
+
+    TAG_RULES.single.forEach(function (rule) {
+      var val = scores[rule.dimension];
+      if (rule.min !== undefined && val < rule.min) return;
+      if (rule.max !== undefined && val > rule.max) return;
+      if (rule.min === undefined && rule.max === undefined) return;
+      tags.push(rule.tag);
     });
 
     if (tags.length === 0) {
@@ -120,8 +122,8 @@
   }
 
   window.renderResult = function (scores, edition) {
-    var fullLen = typeof QUESTIONS_FULL !== "undefined" ? QUESTIONS_FULL.length : 80;
-    var shortLen = typeof QUESTIONS_SHORT !== "undefined" ? QUESTIONS_SHORT.length : 40;
+    var fullLen = typeof QUESTIONS_FULL !== "undefined" ? QUESTIONS_FULL.length : 100;
+    var shortLen = typeof QUESTIONS_SHORT !== "undefined" ? QUESTIONS_SHORT.length : 48;
     const editionLabel = edition === "full"
       ? "专业版 · " + fullLen + " 题"
       : "精简版 · " + shortLen + " 题";
