@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>抽象八维人格测试</title>
+  <meta name="description" content="测测你的八维抽象人格，看看你是什么成分的抽象人类">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ====== 首页 ====== -->
+  <div id="page-home" class="page active">
+    <div class="home-container">
+      <h1 class="home-title">抽象八维人格测试</h1>
+      <p class="home-subtitle">Abstract Personality Test</p>
+      <p class="home-desc">
+        精简版 32 题 / 专业版 64 题，题目随机洗牌，做题时不显示维度<br>
+        测完生成八维雷达图与抽象人格标签，整活专用
+      </p>
+      <div class="home-tags">
+        <span class="home-tag">💗 好色指数</span>
+        <span class="home-tag">🌀 变态程度</span>
+        <span class="home-tag">🗣️ 社牛指数</span>
+        <span class="home-tag">🛋️ 摆烂指数</span>
+        <span class="home-tag">😎 普信程度</span>
+        <span class="home-tag">📚 内卷指数</span>
+        <span class="home-tag">👄 嘴替程度</span>
+        <span class="home-tag">🎪 整活能力</span>
+      </div>
+
+      <div class="home-profile" id="home-profile">
+        <p class="home-profile-title">整活档案（影响结果八维倍率，非科学）</p>
+        <div class="home-profile-row">
+          <span class="home-profile-label">性别</span>
+          <div class="home-radio-group" role="radiogroup" aria-label="性别">
+            <label class="home-radio"><input type="radio" name="home-gender" value="男"> 男</label>
+            <label class="home-radio"><input type="radio" name="home-gender" value="女"> 女</label>
+            <label class="home-radio"><input type="radio" name="home-gender" value="其他"> 其他</label>
+            <label class="home-radio"><input type="radio" name="home-gender" value="不愿透露" checked> 不愿透露</label>
+          </div>
+        </div>
+        <div class="home-profile-row">
+          <label class="home-profile-label" for="home-zodiac">星座</label>
+          <select class="home-zodiac-select" id="home-zodiac" aria-label="星座">
+            <option value="未知" selected>未知 / 跳过</option>
+            <option value="白羊座">白羊座</option>
+            <option value="金牛座">金牛座</option>
+            <option value="双子座">双子座</option>
+            <option value="巨蟹座">巨蟹座</option>
+            <option value="狮子座">狮子座</option>
+            <option value="处女座">处女座</option>
+            <option value="天秤座">天秤座</option>
+            <option value="天蝎座">天蝎座</option>
+            <option value="射手座">射手座</option>
+            <option value="摩羯座">摩羯座</option>
+            <option value="水瓶座">水瓶座</option>
+            <option value="双鱼座">双鱼座</option>
+          </select>
+        </div>
+        <p class="home-profile-hint">性别与星座各自带一套八维系数，相乘后<strong>单维总倍率限制在 0.7～1.3</strong>，仅供娱乐。</p>
+      </div>
+
+      <div class="home-actions">
+        <button type="button" class="btn-start" id="btn-start-short">精简测试 · 32 题</button>
+        <button type="button" class="btn-start btn-start--outline" id="btn-start-full">专业测试 · 64 题</button>
+      </div>
+      <p class="home-footer">纯属娱乐，请勿当真 · 测试结果仅供整活参考</p>
+    </div>
+  </div>
+
+  <!-- ====== 测试页 ====== -->
+  <div id="page-quiz" class="page">
+    <div class="quiz-container">
+      <div class="quiz-header">
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <p class="progress-text" id="progress-text">1 / 32</p>
+      </div>
+
+      <div class="quiz-card" id="quiz-card">
+        <span class="quiz-dimension-tag" id="quiz-dim-tag"></span>
+        <h2 class="quiz-question" id="quiz-question"></h2>
+        <div class="quiz-options" id="quiz-options"></div>
+      </div>
+
+      <div class="quiz-nav">
+        <button type="button" class="btn-nav" id="btn-prev" disabled>上一题</button>
+        <button type="button" class="btn-nav btn-next--locked" id="btn-next" aria-disabled="true">下一题</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 结果页 ====== -->
+  <div id="page-result" class="page">
+    <div class="result-container">
+      <div class="result-header">
+        <h2>测 试 结 果</h2>
+        <p id="result-header-sub">你的抽象人格报告已生成</p>
+      </div>
+
+      <div class="result-tag-section">
+        <div class="result-emoji-row" id="result-emoji-row" aria-hidden="true"></div>
+        <div class="result-main-tag" id="result-main-tag"></div>
+        <div class="result-sub-tags" id="result-sub-tags"></div>
+      </div>
+
+      <div class="chart-section">
+        <canvas id="radar-chart"></canvas>
+      </div>
+
+      <div class="scores-section" id="scores-section"></div>
+
+      <div class="comments-section">
+        <h3>📝 抽象评语</h3>
+        <div id="comments-list"></div>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" class="btn-action btn-share" id="btn-share">📸 保存结果图片</button>
+        <button type="button" class="btn-action btn-retry" id="btn-retry">🔄 再测一次</button>
+        <button type="button" class="btn-action btn-home" id="btn-result-home">🏠 返回首页</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 分享卡片（隐藏） ====== -->
+  <div class="share-card" id="share-card">
+    <div class="share-card-title">抽象八维人格测试</div>
+    <div class="share-card-sub">ABSTRACT PERSONALITY TEST</div>
+    <div class="share-card-edition" id="share-card-edition"></div>
+    <div class="share-card-emoji" id="share-card-emoji"></div>
+    <div class="share-card-chart">
+      <canvas id="share-radar-chart" width="440" height="360"></canvas>
+    </div>
+    <div class="share-card-tag" id="share-card-tag"></div>
+    <div class="share-card-scores" id="share-card-scores"></div>
+    <div class="share-card-comment" id="share-card-comment"></div>
+    <div class="share-card-footer">扫码测试你的抽象度 · 纯属娱乐请勿当真</div>
+  </div>
+
+  <!-- ====== 加载遮罩 ====== -->
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="loading-spinner"></div>
+    <p class="loading-text">正在生成你的抽象报告...</p>
+  </div>
+
+  <!-- ====== Toast ====== -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ====== 依赖库 ====== -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+  <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+
+  <!-- ====== 业务逻辑 ====== -->
+  <script src="js/data.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/result.js"></script>
+  <script src="js/share.js"></script>
+</body>
+</html>
