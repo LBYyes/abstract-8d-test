@@ -367,6 +367,7 @@ body {
   position: relative;
   z-index: 20;
   flex-shrink: 0;
+  flex-wrap: wrap;
 }
 
 #btn-next {
@@ -434,6 +435,50 @@ body {
   max-width: 640px;
   width: 100%;
   padding: 20px;
+}
+
+.result-capture-area {
+  background: var(--bg-primary);
+}
+
+.result-page-footer {
+  margin-top: 28px;
+  padding: 20px 16px 8px;
+  border-top: 1px solid rgba(0, 245, 212, 0.15);
+  text-align: center;
+}
+
+.result-page-footer-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin: 0 0 10px;
+  letter-spacing: 0.06em;
+}
+
+.result-page-url {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  word-break: break-all;
+}
+
+.result-page-url-label {
+  display: block;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  font-size: 0.72rem;
+}
+
+.result-page-url a {
+  color: var(--accent-2);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(0, 245, 212, 0.35);
+}
+
+.result-page-url a:hover {
+  color: var(--accent-3);
+  border-bottom-color: var(--accent-3);
 }
 
 .result-header {
@@ -622,6 +667,38 @@ body {
   margin-right: 8px;
 }
 
+/* 长段自评 */
+.long-comment-section {
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--border-radius);
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.long-comment-section h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: var(--accent-3);
+}
+
+.long-comment-hint {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin: 0 0 16px;
+  opacity: 0.9;
+}
+
+.long-comment-body {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  line-height: 1.85;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 /* 操作按钮区域 */
 .result-actions {
   display: flex;
@@ -639,17 +716,6 @@ body {
   cursor: pointer;
   transition: var(--transition);
   font-family: 'Noto Sans SC', sans-serif;
-}
-
-.btn-share {
-  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
-  border: none;
-  color: var(--bg-primary);
-}
-
-.btn-share:hover {
-  box-shadow: var(--glow-pink);
-  transform: scale(1.03);
 }
 
 .btn-retry {
@@ -674,160 +740,46 @@ body {
   box-shadow: 0 0 16px rgba(254, 228, 64, 0.2);
 }
 
-/* ========== 分享卡片（隐藏，用于截图） ========== */
-.share-card {
-  position: fixed;
-  left: -9999px;
-  top: 0;
-  width: 540px;
-  min-height: 960px;
-  background: linear-gradient(180deg, #0a0a0f 0%, #12121a 50%, #0a0a0f 100%);
-  padding: 48px 36px;
-  font-family: 'Noto Sans SC', sans-serif;
-  color: #ffffff;
-}
-
-.share-card-title {
-  text-align: center;
-  font-size: 2rem;
-  font-weight: 900;
-  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  margin-bottom: 4px;
-}
-
-.share-card-sub {
-  text-align: center;
-  font-size: 0.85rem;
+.btn-save-screenshot {
+  background: linear-gradient(135deg, rgba(0, 245, 212, 0.12), rgba(255, 0, 110, 0.1));
+  border: 1px solid rgba(0, 245, 212, 0.45);
   color: var(--accent-2);
-  letter-spacing: 3px;
-  margin-bottom: 8px;
 }
 
-.share-card-edition {
+.btn-save-screenshot:hover {
+  border-color: var(--accent-2);
+  box-shadow: var(--glow-cyan);
+}
+
+.btn-save-screenshot:disabled {
+  opacity: 0.55;
+  cursor: wait;
+  box-shadow: none;
+}
+
+/* ========== 星座点评 / 神评 ========== */
+.result-insights {
   text-align: center;
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-  margin-bottom: 8px;
-  letter-spacing: 1px;
+  margin-bottom: 20px;
+  padding: 16px 18px;
+  border: 1px solid rgba(0, 245, 212, 0.2);
+  border-radius: 14px;
+  background: rgba(0, 245, 212, 0.04);
 }
 
-.share-card-emoji {
-  text-align: center;
-  font-size: 2.25rem;
-  line-height: 1.2;
-  letter-spacing: 0.1em;
-  margin-bottom: 14px;
-}
-
-.share-card-chart {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 24px;
-}
-
-.share-card-tag {
-  text-align: center;
-  font-size: 1.6rem;
-  font-weight: 900;
-  padding: 10px 0;
-  margin-bottom: 24px;
-  border-top: 1px solid rgba(255,255,255,0.1);
-  border-bottom: 1px solid rgba(255,255,255,0.1);
-}
-
-.share-card-scores {
-  margin-bottom: 24px;
-}
-
-.share-score-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
-  font-size: 0.85rem;
-}
-
-.share-score-name {
-  width: 70px;
+.result-insights .zodiac-role-line {
+  font-size: 1rem;
+  margin: 0 0 8px;
+  color: var(--accent-2);
   font-weight: 600;
-  flex-shrink: 0;
 }
 
-.share-score-bar-bg {
-  flex: 1;
-  height: 10px;
-  background: rgba(255,255,255,0.08);
-  border-radius: 5px;
-  overflow: hidden;
-}
-
-.share-score-bar-fill {
-  height: 100%;
-  border-radius: 5px;
-  background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
-}
-
-.share-score-val {
-  width: 32px;
-  text-align: right;
-  color: var(--accent-2);
-  font-weight: 700;
-}
-
-.share-card-comment {
-  text-align: center;
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  padding: 16px;
-  border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 12px;
-  margin-bottom: 28px;
-  line-height: 1.8;
-}
-
-.share-card-footer {
-  text-align: center;
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-  opacity: 0.6;
-}
-
-/* ========== 加载遮罩 ========== */
-.loading-overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(10, 10, 15, 0.85);
-  z-index: 1000;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.loading-overlay.active {
-  display: flex;
-}
-
-.loading-spinner {
-  width: 48px;
-  height: 48px;
-  border: 3px solid rgba(255,255,255,0.1);
-  border-top-color: var(--accent-2);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-.loading-text {
-  font-size: 0.9rem;
-  color: var(--text-secondary);
+.result-insights .roast-line {
+  font-size: 0.95rem;
+  margin: 0;
+  color: var(--accent-1);
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 /* ========== Toast 提示 ========== */
@@ -875,11 +827,6 @@ body {
   .result-main-tag {
     font-size: 1.4rem;
     padding: 10px 24px;
-  }
-
-  .share-card {
-    width: 360px;
-    padding: 32px 24px;
   }
 }
 

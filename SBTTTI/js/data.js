@@ -1,767 +1,304 @@
 /**
- * 专业版：每维 8 题，共 64 题。
- * 精简版：每维前 4 题，共 32 题（由 buildQuestionsShort 从全量截取）。
+ * 八极 = 四对对抗轴（每对 1v1，两极分数互补为 100）。
+ * 每题只测一对：选项带 v∈[0,100]，表示「朝该对第一极」的倾向；该对得分 = 本局该对全部题目的 v 的算术平均。
+ * 专业版 80 题（每对 20），精简版 40 题（每对 10）。
  */
-const QUESTIONS_FULL = [
-  // ===== HOR 1–8 =====
-  {
-    id: 1, dimension: "HOR",
-    question: "路上看到好看的人你会？",
-    options: [
-      { text: "目不斜视走过去", score: 0 },
-      { text: "偷偷瞄一眼", score: 33 },
-      { text: "多看几眼", score: 66 },
-      { text: "直接上去要微信", score: 100 }
-    ]
-  },
-  {
-    id: 2, dimension: "HOR",
-    question: "你手机里存了多少张好看的人的照片？",
-    options: [
-      { text: "一张没有", score: 0 },
-      { text: "偶尔存几张壁纸", score: 33 },
-      { text: "有个专门的相册", score: 66 },
-      { text: "内存告急", score: 100 }
-    ]
-  },
-  {
-    id: 3, dimension: "HOR",
-    question: "看剧时你更关注？",
-    options: [
-      { text: "剧情逻辑", score: 0 },
-      { text: "演员演技", score: 33 },
-      { text: "主角颜值", score: 66 },
-      { text: "有没有好看的人", score: 100 }
-    ]
-  },
-  {
-    id: 4, dimension: "HOR",
-    question: "有人说你「好色」，你的第一反应是？",
-    options: [
-      { text: "当场否认并报警", score: 0 },
-      { text: "尴尬笑笑糊弄过去", score: 33 },
-      { text: "反问对方证据呢", score: 66 },
-      { text: "谢谢夸奖", score: 100 }
-    ]
-  },
-  {
-    id: 5, dimension: "HOR",
-    question: "刷到擦边内容，你的手指会？",
-    options: [
-      { text: "长按不感兴趣", score: 0 },
-      { text: "秒划走装没看见", score: 33 },
-      { text: "多看两眼再划", score: 66 },
-      { text: "点进主页考古", score: 100 }
-    ]
-  },
-  {
-    id: 6, dimension: "HOR",
-    question: "朋友脱单秀恩爱，你会？",
-    options: [
-      { text: "真心祝福并点赞", score: 0 },
-      { text: "默默划过", score: 33 },
-      { text: "阴阳两句玩笑", score: 66 },
-      { text: "开始物色下一个", score: 100 }
-    ]
-  },
-  {
-    id: 7, dimension: "HOR",
-    question: "如果颜值能氪金，你会？",
-    options: [
-      { text: "把钱省下来吃顿好的", score: 0 },
-      { text: "观望等打折", score: 33 },
-      { text: "小氪一点试试水", score: 66 },
-      { text: "先贷一笔再说", score: 100 }
-    ]
-  },
-  {
-    id: 8, dimension: "HOR",
-    question: "陌生异性找你拼车，你会？",
-    options: [
-      { text: "礼貌拒绝", score: 0 },
-      { text: "看情况，人多再说", score: 33 },
-      { text: "先打量三秒", score: 66 },
-      { text: "已经在脑补剧情了", score: 100 }
-    ]
-  },
+const SHORT_PER_PAIR = 10;
 
-  // ===== WBD 9–16 =====
-  {
-    id: 9, dimension: "WBD",
-    question: "深夜一个人的时候你会想什么？",
-    options: [
-      { text: "明天的工作学习", score: 0 },
-      { text: "人生的意义", score: 33 },
-      { text: "一些奇怪的脑洞", score: 66 },
-      { text: "不可描述的幻想", score: 100 }
-    ]
-  },
-  {
-    id: 10, dimension: "WBD",
-    question: "你有什么别人觉得奇怪的爱好？",
-    options: [
-      { text: "没有，很正常", score: 0 },
-      { text: "有点小众但还好", score: 33 },
-      { text: "比较猎奇", score: 66 },
-      { text: "说了会被拉黑", score: 100 }
-    ]
-  },
-  {
-    id: 11, dimension: "WBD",
-    question: "看到奇怪的东西你会？",
-    options: [
-      { text: "划走", score: 0 },
-      { text: "看看是什么", score: 33 },
-      { text: "仔细研究", score: 66 },
-      { text: "收藏起来反复观看", score: 100 }
-    ]
-  },
-  {
-    id: 12, dimension: "WBD",
-    question: "你的脑回路在别人眼里更像？",
-    options: [
-      { text: "笔直高速公路", score: 0 },
-      { text: "偶尔绕个小弯", score: 33 },
-      { text: "盘山公路", score: 66 },
-      { text: "克莱因瓶", score: 100 }
-    ]
-  },
-  {
-    id: 13, dimension: "WBD",
-    question: "你会往购物车加什么离谱东西？",
-    options: [
-      { text: "只放日用品", score: 0 },
-      { text: "偶尔加个整蛊小物", score: 33 },
-      { text: "赛博义体先加购", score: 66 },
-      { text: "外星土壤样本", score: 100 }
-    ]
-  },
-  {
-    id: 14, dimension: "WBD",
-    question: "别人说你「变态」，你会？",
-    options: [
-      { text: "严肃澄清", score: 0 },
-      { text: "当玩笑听听", score: 33 },
-      { text: "回一句彼此彼此", score: 66 },
-      { text: "谢谢认可", score: 100 }
-    ]
-  },
-  {
-    id: 15, dimension: "WBD",
-    question: "你最想拥有的超能力偏哪类？",
-    options: [
-      { text: "飞天遁地那种正经的", score: 0 },
-      { text: "读心但可关闭", score: 33 },
-      { text: "把梦导出成视频", score: 66 },
-      { text: "让所有人同时尬住0.5秒", score: 100 }
-    ]
-  },
-  {
-    id: 16, dimension: "WBD",
-    question: "解释不清自己的操作时，你会？",
-    options: [
-      { text: "认真复盘写小作文", score: 0 },
-      { text: "算了不解释", score: 33 },
-      { text: "甩锅给星座", score: 66 },
-      { text: "宣称这是行为艺术", score: 100 }
-    ]
-  },
-
-  // ===== SNL 17–24 =====
-  {
-    id: 17, dimension: "SNL",
-    question: "参加聚会你通常是？",
-    options: [
-      { text: "角落里的蘑菇", score: 0 },
-      { text: "和认识的人聊天", score: 33 },
-      { text: "主动认识新朋友", score: 66 },
-      { text: "全场最靓的仔", score: 100 }
-    ]
-  },
-  {
-    id: 18, dimension: "SNL",
-    question: "电梯里遇到陌生人你会？",
-    options: [
-      { text: "假装看手机", score: 0 },
-      { text: "尴尬微笑", score: 33 },
-      { text: "点头打招呼", score: 66 },
-      { text: "开始聊天", score: 100 }
-    ]
-  },
-  {
-    id: 19, dimension: "SNL",
-    question: "你的微信好友数量？",
-    options: [
-      { text: "不到100", score: 0 },
-      { text: "几百个", score: 33 },
-      { text: "上千", score: 66 },
-      { text: "满5000了", score: 100 }
-    ]
-  },
-  {
-    id: 20, dimension: "SNL",
-    question: "冷场时刻有人讲笑话，你会？",
-    options: [
-      { text: "低头抠手机", score: 0 },
-      { text: "礼貌假笑", score: 33 },
-      { text: "接一句救场", score: 66 },
-      { text: "站起来讲一个更冷的", score: 100 }
-    ]
-  },
-  {
-    id: 21, dimension: "SNL",
-    question: "推销电话打进来，你会？",
-    options: [
-      { text: "秒挂", score: 0 },
-      { text: "说不需要谢谢", score: 33 },
-      { text: "反问对方KPI", score: 66 },
-      { text: "先聊五分钟再挂", score: 100 }
-    ]
-  },
-  {
-    id: 22, dimension: "SNL",
-    question: "路上被路人搭话，你会？",
-    options: [
-      { text: "加快脚步", score: 0 },
-      { text: "摇头摆手", score: 33 },
-      { text: "听完再决定", score: 66 },
-      { text: "先反问对方从哪来", score: 100 }
-    ]
-  },
-  {
-    id: 23, dimension: "SNL",
-    question: "直播间让你上麦，你会？",
-    options: [
-      { text: "装掉线", score: 0 },
-      { text: "打字拒绝", score: 33 },
-      { text: "开麦说两句", score: 66 },
-      { text: "直接表演才艺", score: 100 }
-    ]
-  },
-  {
-    id: 24, dimension: "SNL",
-    question: "线上会议不小心开麦，你会？",
-    options: [
-      { text: "瞬间静音并道歉", score: 0 },
-      { text: "假装咳嗽掩饰", score: 33 },
-      { text: "将错就错讲两句", score: 66 },
-      { text: "顺势主持一下", score: 100 }
-    ]
-  },
-
-  // ===== BLZ 25–32 =====
-  {
-    id: 25, dimension: "BLZ",
-    question: "遇到困难你第一反应是？",
-    options: [
-      { text: "想办法解决", score: 0 },
-      { text: "先查查攻略", score: 33 },
-      { text: "拖一拖再说", score: 66 },
-      { text: "算了不干了", score: 100 }
-    ]
-  },
-  {
-    id: 26, dimension: "BLZ",
-    question: "周末你会？",
-    options: [
-      { text: "安排满满当当", score: 0 },
-      { text: "有点计划", score: 33 },
-      { text: "睡到自然醒再说", score: 66 },
-      { text: "床上躺两天", score: 100 }
-    ]
-  },
-  {
-    id: 27, dimension: "BLZ",
-    question: "减肥/健身计划执行情况？",
-    options: [
-      { text: "雷打不动坚持", score: 0 },
-      { text: "偶尔偷懒", score: 33 },
-      { text: "三天打鱼两天晒网", score: 66 },
-      { text: "计划是什么？", score: 100 }
-    ]
-  },
-  {
-    id: 28, dimension: "BLZ",
-    question: "闹钟响了第几遍你才起？",
-    options: [
-      { text: "第一遍就弹射", score: 0 },
-      { text: "第二遍勉强", score: 33 },
-      { text: "第五遍起不来", score: 66 },
-      { text: "闹钟是氛围组", score: 100 }
-    ]
-  },
-  {
-    id: 29, dimension: "BLZ",
-    question: "论文/DDL前一天你在？",
-    options: [
-      { text: "已经收尾检查格式", score: 0 },
-      { text: "主体写完在润色", score: 33 },
-      { text: "新建文档写标题", score: 66 },
-      { text: "先点杯奶茶再说", score: 100 }
-    ]
-  },
-  {
-    id: 30, dimension: "BLZ",
-    question: "运动APP催你训练，你会？",
-    options: [
-      { text: "立刻换衣服开练", score: 0 },
-      { text: "改明天提醒", score: 33 },
-      { text: "卸载保平安", score: 66 },
-      { text: "把APP静音当没看见", score: 100 }
-    ]
-  },
-  {
-    id: 31, dimension: "BLZ",
-    question: "你计划表里打勾的比例？",
-    options: [
-      { text: "80% 以上", score: 0 },
-      { text: "一半左右", score: 33 },
-      { text: "偶尔打一勾骗自己", score: 66 },
-      { text: "计划表用来垫桌脚", score: 100 }
-    ]
-  },
-  {
-    id: 32, dimension: "BLZ",
-    question: "有人说你「躺平」，你会？",
-    options: [
-      { text: "列举本周加班记录", score: 0 },
-      { text: "解释只是阶段性休息", score: 33 },
-      { text: "回个躺平表情包", score: 66 },
-      { text: "邀请对方一起躺", score: 100 }
-    ]
-  },
-
-  // ===== PXC 33–40 =====
-  {
-    id: 33, dimension: "PXC",
-    question: "照镜子时你觉得自己？",
-    options: [
-      { text: "好丑啊", score: 0 },
-      { text: "还行吧", score: 33 },
-      { text: "有点好看", score: 66 },
-      { text: "绝世大美人", score: 100 }
-    ]
-  },
-  {
-    id: 34, dimension: "PXC",
-    question: "被人表白你的反应？",
-    options: [
-      { text: "？？？为什么是我", score: 0 },
-      { text: "有点开心", score: 33 },
-      { text: "意料之中", score: 66 },
-      { text: "终于来了", score: 100 }
-    ]
-  },
-  {
-    id: 35, dimension: "PXC",
-    question: "你觉得自己最大的优点是？",
-    options: [
-      { text: "想不出来", score: 0 },
-      { text: "有几个吧", score: 33 },
-      { text: "挺多的", score: 66 },
-      { text: "太多了说不完", score: 100 }
-    ]
-  },
-  {
-    id: 36, dimension: "PXC",
-    question: "别人夸你，你会？",
-    options: [
-      { text: "立刻否认并自卑", score: 0 },
-      { text: "谢谢然后害羞", score: 33 },
-      { text: "顺势自夸两句", score: 66 },
-      { text: "反问对方是不是暗恋", score: 100 }
-    ]
-  },
-  {
-    id: 37, dimension: "PXC",
-    question: "发自拍前修图强度？",
-    options: [
-      { text: "原图直出", score: 0 },
-      { text: "轻度滤镜", score: 33 },
-      { text: "推脸推到天明", score: 66 },
-      { text: "换头级工程", score: 100 }
-    ]
-  },
-  {
-    id: 38, dimension: "PXC",
-    question: "竞争岗位你内心胜率？",
-    options: [
-      { text: "基本是陪跑", score: 0 },
-      { text: "有机会但不多", score: 33 },
-      { text: "五五开", score: 66 },
-      { text: "舍我其谁", score: 100 }
-    ]
-  },
-  {
-    id: 39, dimension: "PXC",
-    question: "被拒绝后你的解释是？",
-    options: [
-      { text: "都是我不好", score: 0 },
-      { text: "缘分未到", score: 33 },
-      { text: "对方没眼光", score: 66 },
-      { text: "对方损失一个亿", score: 100 }
-    ]
-  },
-  {
-    id: 40, dimension: "PXC",
-    question: "被说「普通」，你会？",
-    options: [
-      { text: "默默记小本本", score: 0 },
-      { text: "自嘲缓解尴尬", score: 33 },
-      { text: "普通也是稀缺款", score: 66 },
-      { text: "普通？你什么眼神", score: 100 }
-    ]
-  },
-
-  // ===== NJD 41–48 =====
-  {
-    id: 41, dimension: "NJD",
-    question: "看到别人加班你会？",
-    options: [
-      { text: "关我啥事", score: 0 },
-      { text: "有点焦虑", score: 33 },
-      { text: "我也要加", score: 66 },
-      { text: "我比他更晚", score: 100 }
-    ]
-  },
-  {
-    id: 42, dimension: "NJD",
-    question: "朋友圈看到别人晒成就？",
-    options: [
-      { text: "点个赞划走", score: 0 },
-      { text: "有点羡慕", score: 33 },
-      { text: "我也要发", score: 66 },
-      { text: "我要发更好的", score: 100 }
-    ]
-  },
-  {
-    id: 43, dimension: "NJD",
-    question: "买东西时你会？",
-    options: [
-      { text: "喜欢就买", score: 0 },
-      { text: "看看评价", score: 33 },
-      { text: "货比三家", score: 66 },
-      { text: "全网比价找到最低", score: 100 }
-    ]
-  },
-  {
-    id: 44, dimension: "NJD",
-    question: "同龄人比你先升职，你会？",
-    options: [
-      { text: "祝福并学习", score: 0 },
-      { text: "表面祝福内心酸", score: 33 },
-      { text: "连夜改简历", score: 66 },
-      { text: "开始内卷加班", score: 100 }
-    ]
-  },
-  {
-    id: 45, dimension: "NJD",
-    question: "同事被表扬你没被点名，你会？",
-    options: [
-      { text: "无所谓下次努力", score: 0 },
-      { text: "有点失落", score: 33 },
-      { text: "会后私聊领导", score: 66 },
-      { text: "当场补充自己的贡献", score: 100 }
-    ]
-  },
-  {
-    id: 46, dimension: "NJD",
-    question: "刷到同龄人暴富，你会？",
-    options: [
-      { text: "划走不想看", score: 0 },
-      { text: "羡慕三秒", score: 33 },
-      { text: "研究对方路径", score: 66 },
-      { text: "焦虑到失眠", score: 100 }
-    ]
-  },
-  {
-    id: 47, dimension: "NJD",
-    question: "健身博主每天打卡，你会？",
-    options: [
-      { text: "点个赞完事", score: 0 },
-      { text: "收藏等于练了", score: 33 },
-      { text: "跟着练两天", score: 66 },
-      { text: "办年卡然后吃灰", score: 100 }
-    ]
-  },
-  {
-    id: 48, dimension: "NJD",
-    question: "排队发现有人插队，你会？",
-    options: [
-      { text: "忍忍算了", score: 0 },
-      { text: "眼神抗议", score: 33 },
-      { text: "礼貌提醒", score: 66 },
-      { text: "大声正义执行", score: 100 }
-    ]
-  },
-
-  // ===== ZTD 49–56 =====
-  {
-    id: 49, dimension: "ZTD",
-    question: "遇到傻X你会？",
-    options: [
-      { text: "忍忍算了", score: 0 },
-      { text: "心里骂", score: 33 },
-      { text: "阴阳怪气", score: 66 },
-      { text: "直接开喷", score: 100 }
-    ]
-  },
-  {
-    id: 50, dimension: "ZTD",
-    question: "朋友问你衣服好看吗？",
-    options: [
-      { text: "好看好看", score: 0 },
-      { text: "挺好的", score: 33 },
-      { text: "还行吧不太适合你", score: 66 },
-      { text: "丑，换一件", score: 100 }
-    ]
-  },
-  {
-    id: 51, dimension: "ZTD",
-    question: "你说话的风格？",
-    options: [
-      { text: "温柔委婉", score: 0 },
-      { text: "比较直接", score: 33 },
-      { text: "有点毒舌", score: 66 },
-      { text: "人形弹幕", score: 100 }
-    ]
-  },
-  {
-    id: 52, dimension: "ZTD",
-    question: "有人阴阳你，你会？",
-    options: [
-      { text: "装听不懂", score: 0 },
-      { text: "微笑结束话题", score: 33 },
-      { text: "阴阳回去", score: 66 },
-      { text: "三连反问让对方破防", score: 100 }
-    ]
-  },
-  {
-    id: 53, dimension: "ZTD",
-    question: "群里有人发广告，你会？",
-    options: [
-      { text: "无视", score: 0 },
-      { text: "私聊提醒撤回", score: 33 },
-      { text: "at管理员", score: 66 },
-      { text: "用梗把广告埋了", score: 100 }
-    ]
-  },
-  {
-    id: 54, dimension: "ZTD",
-    question: "工作群发错对象，你会？",
-    options: [
-      { text: "秒撤回装死", score: 0 },
-      { text: "道歉补一句发错", score: 33 },
-      { text: "自嘲缓解", score: 66 },
-      { text: "顺势讲个段子", score: 100 }
-    ]
-  },
-  {
-    id: 55, dimension: "ZTD",
-    question: "亲戚问工资，你会？",
-    options: [
-      { text: "含糊带过", score: 0 },
-      { text: "说个区间", score: 33 },
-      { text: "反问对方退休金", score: 66 },
-      { text: "报一个离谱数字", score: 100 }
-    ]
-  },
-  {
-    id: 56, dimension: "ZTD",
-    question: "被开玩笑过头，你会？",
-    options: [
-      { text: "尬笑忍了", score: 0 },
-      { text: "认真说别这样", score: 33 },
-      { text: "开个更狠的玩笑", score: 66 },
-      { text: "当场怼到对方闭嘴", score: 100 }
-    ]
-  },
-
-  // ===== ZHN 57–64 =====
-  {
-    id: 57, dimension: "ZHN",
-    question: "你的朋友圈风格？",
-    options: [
-      { text: "很少发", score: 0 },
-      { text: "正常分享", score: 33 },
-      { text: "有点抽象", score: 66 },
-      { text: "朋友看不懂但大受震撼", score: 100 }
-    ]
-  },
-  {
-    id: 58, dimension: "ZHN",
-    question: "无聊的时候你会？",
-    options: [
-      { text: "刷刷手机", score: 0 },
-      { text: "看剧看书", score: 33 },
-      { text: "搞点小创作", score: 66 },
-      { text: "整点狠活", score: 100 }
-    ]
-  },
-  {
-    id: 59, dimension: "ZHN",
-    question: "朋友怎么形容你？",
-    options: [
-      { text: "正常人", score: 0 },
-      { text: "有点意思", score: 33 },
-      { text: "脑回路清奇", score: 66 },
-      { text: "你是什么物种", score: 100 }
-    ]
-  },
-  {
-    id: 60, dimension: "ZHN",
-    question: "你的梗密度大概是？",
-    options: [
-      { text: "几乎不玩梗", score: 0 },
-      { text: "偶尔一句", score: 33 },
-      { text: "三句不离梗", score: 66 },
-      { text: "人形梗百科", score: 100 }
-    ]
-  },
-  {
-    id: 61, dimension: "ZHN",
-    question: "线上表情包强度？",
-    options: [
-      { text: "系统默认", score: 0 },
-      { text: "熊猫头够用", score: 33 },
-      { text: "收藏夹很厚", score: 66 },
-      { text: "用表情包讲完整故事", score: 100 }
-    ]
-  },
-  {
-    id: 62, dimension: "ZHN",
-    question: "你会主动制造名场面吗？",
-    options: [
-      { text: "从不，怕社死", score: 0 },
-      { text: "偶尔失手变名场面", score: 33 },
-      { text: "小整一下活跃气氛", score: 66 },
-      { text: "没有场面就创造场面", score: 100 }
-    ]
-  },
-  {
-    id: 63, dimension: "ZHN",
-    question: "朋友说你「抽象」，你会？",
-    options: [
-      { text: "认真解释我不抽象", score: 0 },
-      { text: "尴尬一笑", score: 33 },
-      { text: "回一句你更抽象", score: 66 },
-      { text: "当场升级抽象等级", score: 100 }
-    ]
-  },
-  {
-    id: 64, dimension: "ZHN",
-    question: "群聊冷场你会？",
-    options: [
-      { text: "潜水保平安", score: 0 },
-      { text: "发个表情包", score: 33 },
-      { text: "抛个话题", score: 66 },
-      { text: "发一段让全员沉默的狠活", score: 100 }
-    ]
-  }
+/** 四对：poleA 高分 = 更「左」，poleB 高分 = 更「右」；展示时八极独立成雷达轴 */
+const BIPOLAR_PAIRS = [
+  { poleA: { key: "YWP", name: "欲望派", icon: "🔥" }, poleB: { key: "QXY", name: "清心向", icon: "🧊" } },
+  { poleA: { key: "SNB", name: "社牛", icon: "🗣️" }, poleB: { key: "SHK", name: "社恐", icon: "🙈" } },
+  { poleA: { key: "JUJ", name: "卷王", icon: "📚" }, poleB: { key: "BAL", name: "摆烂", icon: "🛋️" } },
+  { poleA: { key: "ZHX", name: "抽象怪", icon: "🎪" }, poleB: { key: "WEN", name: "正经人", icon: "📋" } }
 ];
 
+/** 雷达顺序：每对的两极相邻，便于一眼看出对抗关系 */
 const DIMENSIONS = [
-  { key: "HOR", name: "好色指数", icon: "💗" },
-  { key: "WBD", name: "变态程度", icon: "🌀" },
-  { key: "SNL", name: "社牛指数", icon: "🗣️" },
-  { key: "BLZ", name: "摆烂指数", icon: "🛋️" },
-  { key: "PXC", name: "普信程度", icon: "😎" },
-  { key: "NJD", name: "内卷指数", icon: "📚" },
-  { key: "ZTD", name: "嘴替程度", icon: "👄" },
-  { key: "ZHN", name: "整活能力", icon: "🎪" }
+  { key: "YWP", name: "欲望派", icon: "🔥" },
+  { key: "QXY", name: "清心向", icon: "🧊" },
+  { key: "SNB", name: "社牛", icon: "🗣️" },
+  { key: "SHK", name: "社恐", icon: "🙈" },
+  { key: "JUJ", name: "卷王", icon: "📚" },
+  { key: "BAL", name: "摆烂", icon: "🛋️" },
+  { key: "ZHX", name: "抽象怪", icon: "🎪" },
+  { key: "WEN", name: "正经人", icon: "📋" }
 ];
+
+function pairMeansToScores(pairMeans) {
+  var o = {};
+  for (var i = 0; i < 4; i++) {
+    var m = pairMeans[i];
+    if (typeof m !== "number" || isNaN(m)) m = 50;
+    m = Math.max(0, Math.min(100, Math.round(m)));
+    var A = BIPOLAR_PAIRS[i].poleA.key;
+    var B = BIPOLAR_PAIRS[i].poleB.key;
+    o[A] = m;
+    o[B] = 100 - m;
+  }
+  return o;
+}
+
+/** 保留：旧版脚本若引用不报错；对抗轴计分不再使用 tanh */
+function computeDimensionScoreFromOptionScores(optionScores) {
+  if (!optionScores || !optionScores.length) return 50;
+  var n = optionScores.length;
+  var mean = 0;
+  for (var i = 0; i < n; i++) mean += optionScores[i];
+  return Math.round(Math.max(0, Math.min(100, mean / n)));
+}
+
+function buildQuestionsFromTemplates() {
+  var out = [];
+  var id = 1;
+  function pushPair(pair, rows) {
+    rows.forEach(function (row) {
+      out.push({
+        id: id++,
+        pair: pair,
+        question: row[0],
+        options: row[1].map(function (x) {
+          return { text: x[1], v: x[0] };
+        })
+      });
+    });
+  }
+
+  pushPair(0, [
+    ["地铁上对面坐了个好看的人，你视线往哪飘？", [[12, "看手机，谁都别打扰我"], [30, "余光扫一下鞋尖就收"], [52, "假装看窗外，其实在看倒影"], [74, "大大方方欣赏"], [93, "已经在脑补偶像剧，主角是我俩"]]],
+    ["有人说你「好色」，你第一反应？", [[10, "否认三连并掏出《刑法》"], [35, "笑笑糊弄过去"], [55, "反问：你证据呢"], [92, "谢谢夸奖，我继续努力"]]],
+    ["刷到擦边视频，你的手指会？", [[8, "长按「不感兴趣」"], [92, "秒划走，但脑子还在复盘那几帧"]]],
+    ["路过奶茶店发现店员很好看，队排得很长，你会？", [[18, "不排，时间成本也是钱"], [34, "看两眼就走"], [66, "排队，正好多看一会"], [88, "排完帮朋友也带一杯（其实想多待一会）"]]],
+    ["选电影你优先看什么？", [[20, "评分和口碑"], [38, "类型合不合胃口"], [62, "主演颜值"], [85, "有没有擦边镜头"], [95, "看完能截多少壁纸"]]],
+    ["吃饭发现服务员很帅/很美，你会？", [[15, "点完菜就低头干饭"], [88, "多叫了两次服务员，虽然啥也不点"]]],
+    ["朋友给你介绍对象，你第一句问啥？", [[12, "人品怎么样"], [28, "在哪上班的"], [64, "有照片吗先看看"], [94, "身高体重三围（开玩笑的…吧）"]]],
+    ["路上看到情侣腻歪，你内心？", [[18, "无感路过"], [40, "祝福但与我无关"], [58, "柠檬一下"], [78, "我也想恋爱"], [90, "磕到了，给我锁死"]]],
+    ["深夜刷到前任动态，你会？", [[10, "拉黑保平安"], [32, "划走当没看见"], [58, "忍不住偷看主页"], [84, "手滑点赞然后社死"]]],
+    ["健身房有个练得很好看的人，你会？", [[22, "埋头练自己的"], [48, "换器械时偷看几眼"], [86, "上前搭讪问动作"]]],
+    ["被陌生人要微信，你？", [[16, "礼貌拒绝"], [34, "给个小号"], [56, "看脸决定"], [82, "先加再说，万一呢"]]],
+    ["做梦梦到不该梦的人，你醒来？", [[20, "忘了"], [38, "尴尬但正常"], [55, "回味一下"], [88, "写进备忘录当素材"]]],
+    ["你承认自己是「恋爱脑」吗？", [[12, "我不是"], [45, "一点点"], [70, "经常"], [94, "恋爱脑是我本体"]]],
+    ["颜控程度自评？", [[22, "不颜控"], [40, "一般般"], [62, "挺看脸"], [88, "脸不对一切免谈"]]],
+    ["追星/纸片人浓度？", [[15, "无感"], [35, "路人粉"], [58, "会氪金"], [86, "这是我老婆/老公"]]],
+    ["朋友开玩笑说你「色」，你？", [[18, "生气"], [36, "反驳"], [54, "跟着乐"], [88, "大方承认"]]],
+    ["夏天路上看到穿搭很敢的人，你会？", [[20, "没注意"], [42, "一眼扫过"], [64, "多看几秒"], [82, "盯到对方回头"]]],
+    ["朋友发擦边图到群，你？", [[22, "退群保平安"], [40, "装没看见"], [58, "偷偷保存"], [84, "求原图求更多"]]],
+    ["约会首选场景？", [[18, "公园安静走走"], [38, "电影院"], [62, "密室剧本杀"], [82, "酒吧夜店灯光糊脸"]]],
+    ["理想型排序里，「好看」在第几位？", [[15, "很后面"], [35, "中间"], [58, "很靠前"], [90, "第一位，别问"]]]
+  ]);
+
+  pushPair(1, [
+    ["电梯里只有你和一个陌生人，你会？", [[12, "盯楼层数字"], [30, "掏手机假装很忙"], [52, "点头微笑"], [74, "主动聊天气"], [92, "聊到对方后悔进电梯"]]],
+    ["聚会你是哪种存在？", [[10, "墙角蘑菇"], [32, "只跟熟人唠"], [55, "看气氛发挥"], [78, "全场串桌"], [94, "散场加一圈微信"]]],
+    ["路上被发传单，你？", [[14, "摆手加速通过"], [88, "接了，怕对方尴尬"]]],
+    ["公司年会被点名即兴表演，你？", [[12, "装病"], [30, "合唱里划水"], [54, "唱首安全的歌"], [78, "即兴模仿老板"], [94, "C 位整活"]]],
+    ["排队被插队，你会？", [[16, "忍"], [38, "小声嘀咕"], [66, "大声提醒排队"], [90, "拍肩教育"]]],
+    ["陌生小孩盯着你笑，你？", [[18, "移开视线"], [36, "僵硬微笑"], [62, "做鬼脸逗他"], [88, "隔空猜拳"]]],
+    ["新公司/新班级第一天，你？", [[14, "角落低头"], [34, "等别人开口"], [58, "先跟旁边打招呼"], [84, "自我介绍+加微信"]]],
+    ["不熟的人打来语音电话，你？", [[10, "拒接回文字"], [35, "犹豫半天再接"], [58, "秒接"], [82, "边接边外放"]]],
+    ["百人群里 @ 你发言，你？", [[12, "装死"], [40, "表情包糊弄"], [68, "认真回几句"], [86, "开麦整段相声"]]],
+    ["路上被陌生人问路，你？", [[20, "指个大概"], [45, "带到路口"], [72, "带到目的地"], [90, "顺便聊一路"]]],
+    ["推销电话打来，你？", [[18, "秒挂"], [42, "听两句再挂"], [65, "礼貌拒绝"], [85, "反推销"]]],
+    ["独自在餐厅吃饭，对面能拼桌，你？", [[22, "拒绝拼桌"], [48, "可以但别说话"], [70, "边吃边聊"], [88, "先加微信"]]],
+    ["朋友婚礼要你上台讲话，你？", [[14, "念稿"], [38, "两句完事"], [62, "即兴发挥"], [88, "把全场说哭"]]],
+    ["团建分组表演，你？", [[16, "后勤"], [40, "划水配角"], [64, "主唱/主跳"], [90, "编剧+导演"]]],
+    ["直播/连麦类活动，你？", [[12, "绝不露脸"], [36, "围观不说话"], [62, "偶尔上麦"], [88, "常驻嘉宾"]]],
+    ["课堂/会议自由发言，你？", [[14, "沉默"], [38, "被点到再说"], [62, "主动举手"], [86, "打断补充"]]],
+    ["拼车拼到话痨司机，你？", [[18, "嗯嗯哦哦"], [45, "接几句"], [72, "一路唠到家"], [90, "加司机微信"]]],
+    ["相亲第一次见面，你？", [[16, "全程低头"], [40, "一问一答"], [65, "主动找话题"], [88, "反客为主"]]],
+    ["微信群冷场，你？", [[20, "潜水"], [42, "发个表情包"], [65, "抛个话题"], [86, "发红包炸群"]]],
+    ["第一次玩剧本杀，你？", [[18, "边缘读本"], [42, "跟票"], [68, "带节奏"], [90, "戏精上身"]]]
+  ]);
+
+  pushPair(2, [
+    ["闹钟响了七次你还在床上，因为？", [[10, "不可能，我已起床"], [38, "再五分钟"], [68, "与床融为一体"], [92, "请假理由想好了就是没起来"]]],
+    ["遇到困难第一反应？", [[12, "拆解开干"], [88, "先拖一拖万一好了呢"]]],
+    ["周末计划？", [[14, "排满"], [32, "有大概想法"], [55, "睡到自然醒"], [78, "床以外都是远方"], [94, "周末？我只有躺"]]],
+    ["Deadline 前夜你在？", [[12, "早做完了"], [35, "赶工可控"], [62, "焦虑刷短视频"], [90, "新建文件夹求神拜佛"]]],
+    ["外卖能送到门口，你还会下楼吃堂食吗？", [[18, "会，想走走"], [90, "开门取餐已是最大运动量"]]],
+    ["家里乱了你会？", [[16, "立刻收拾"], [40, "忍到临界点"], [68, "开一条人类通道"], [90, "乱才是生活气息"]]],
+    ["「躺平」对你意味着？", [[12, "贬义词"], [38, "阶段性休息"], [70, "人生哲学"], [92, "坑底别墅已盖好"]]],
+    ["朋友圈有人晒加班到凌晨，你？", [[14, "点个赞划走"], [42, "焦虑但继续躺"], [70, "打开电脑也发一条"], [88, "比他更晚发"]]],
+    ["「同龄人已经 XX 了」这种话对你？", [[15, "左耳进右耳出"], [45, "烦一下"], [72, "焦虑到失眠"], [90, "列计划三天后放弃"]]],
+    ["同事加班你不加，你？", [[18, "心安理得"], [42, "有点慌但脚已出公司"], [65, "回家偷偷补班"], [85, "第二天更早到表演"]]],
+    ["你会为运动排行榜多跑一圈吗？", [[20, "不会"], [88, "会，榜一很重要"]]],
+    ["购物你会？", [[22, "喜欢就买"], [45, "看评价"], [68, "货比三家"], [88, "全网比价蹲史低"]]],
+    ["报班/考证冲动？", [[18, "从不冲动"], [42, "想报但拖"], [65, "报了去几次"], [90, "报满像集邮"]]],
+    ["假期最后一天补作业/赶工？", [[14, "不存在"], [38, "补一点"], [65, "通宵补完"], [92, "补不完摆了"]]],
+    ["理财/学习打卡群，你？", [[16, "从不打卡"], [40, "偶尔诈尸"], [68, "坚持一阵"], [90, "全勤卷王"]]],
+    ["看到同事摸鱼你加班，你？", [[20, "心理平衡"], [48, "心里骂一句继续"], [72, "找领导谈"], [88, "一起摸鱼"]]],
+    ["KPI 和身体健康冲突，你？", [[22, "身体重要"], [50, "折中"], [75, "先冲 KPI"], [92, "年轻就是熬"]]],
+    ["计划表 App 里待办长度？", [[18, "不用计划表"], [40, "几条"], [65, "一长串"], [90, "像论文目录"]]],
+    ["早起对你来说？", [[12, "日常"], [38, "看情况"], [62, "痛苦"], [90, "不存在早起"]]],
+    ["内卷对你来说是？", [[14, "别人的事"], [40, "环境所迫"], [68, "习惯了"], [90, "先卷为敬"]]]
+  ]);
+
+  pushPair(3, [
+    ["深夜一个人躺床上，大脑在？", [[14, "待办清单"], [38, "哲学三连"], [65, "随机脑洞"], [92, "不可描述"]]],
+    ["小众爱好被全班/全公司知道，你会？", [[12, "没有小众爱好"], [90, "社死连夜换星球"]]],
+    ["你会给日常物品起外号吗？", [[16, "不会"], [40, "偶尔"], [72, "全家都有人设"], [92, "还写了连续剧"]]],
+    ["看到「不建议搜索」的词条，你会？", [[14, "听劝"], [45, "点了后悔"], [70, "点了后悔但下次还点"], [92, "点完做笔记"]]],
+    ["吃饭发现碗底纹路像一张脸，你？", [[18, "没发现"], [36, "心里咯噔"], [68, "拍照发群"], [90, "跟碗对话"]]],
+    ["走路踩地砖裂缝会强迫自己对称吗？", [[20, "没注意"], [90, "会，强迫症"]]],
+    ["排队盯前面陌生人发呆，你会？", [[18, "纯放空"], [42, "猜名字"], [75, "编背景故事"], [94, "写成备忘录大纲"]]],
+    ["你的朋友圈画风？", [[16, "三天可见"], [38, "正常分享"], [60, "偶尔抽象"], [82, "人类需要翻译器"], [94, "无法解读但我快乐"]]],
+    ["无聊时你会？", [[20, "刷手机"], [88, "整点不着调的"]]],
+    ["朋友怎么形容你？", [[18, "正常人"], [40, "有点意思"], [62, "脑回路清奇"], [85, "什么物种"], [95, "建议出书"]]],
+    ["你会主动制造名场面吗？", [[14, "从不"], [38, "被动成为"], [62, "小整一下"], [84, "没有场面就创造"], [94, "名场面本人"]]],
+    ["线上表情包强度？", [[18, "系统自带"], [38, "熊猫头"], [62, "收藏夹很厚"], [92, "纯表情聊半小时"]]],
+    ["真心话大冒险，你？", [[16, "拒绝干饭"], [36, "真心话安全答"], [58, "大冒险别太狠"], [82, "越狠越兴奋"], [94, "我来出题全场社死"]]],
+    ["一句话让全场沉默，你能吗？", [[20, "不能"], [55, "试过成功"], [78, "经常"], [92, "被动技能"]]],
+    ["群聊冷了你来救场？", [[22, "潜水"], [45, "复读"], [68, "抛梗"], [90, "发癫"]]],
+    ["开会领导讲笑话，你？", [[24, "严肃"], [48, "礼貌笑"], [72, "笑出声"], [90, "接梗接飞"]]],
+    ["穿搭风格自评？", [[20, "基础款"], [42, "有点设计"], [65, "实验性"], [88, "行走的行为艺术"]]],
+    ["听歌口味？", [[22, "大众热歌"], [45, "小众"], [68, "鬼畜"], [90, "阴间整活"]]],
+    ["记笔记方式？", [[24, "不记"], [46, "条列"], [70, "思维导图"], [92, "手账插画小剧场"]]],
+    ["解释笑话给别人听，你？", [[26, "不解释"], [50, "两句"], [74, "展开讲讲"], [92, "讲到对方笑不出来"]]]
+  ]);
+
+  return out;
+}
+
+const QUESTIONS_FULL = buildQuestionsFromTemplates();
 
 function buildQuestionsShort(full) {
-  const byDim = {};
-  DIMENSIONS.forEach(function (d) {
-    byDim[d.key] = [];
-  });
+  var byPair = [[], [], [], []];
   full.forEach(function (q) {
-    byDim[q.dimension].push(q);
+    byPair[q.pair].push(q);
   });
-  const out = [];
-  DIMENSIONS.forEach(function (d) {
-    for (var i = 0; i < 4; i++) {
-      out.push(byDim[d.key][i]);
+  var out = [];
+  var n = SHORT_PER_PAIR;
+  for (var p = 0; p < 4; p++) {
+    for (var i = 0; i < n && i < byPair[p].length; i++) {
+      out.push(byPair[p][i]);
     }
-  });
+  }
   return out;
 }
 
 const QUESTIONS_SHORT = buildQuestionsShort(QUESTIONS_FULL);
 
+const ROAST_HIGH = {
+  YWP: "欲望侧拉满", QXY: "清心寡欲到像出家人",
+  SNB: "社牛到氧气不够分", SHK: "社恐到影子都嫌吵",
+  JUJ: "卷到像永动机", BAL: "摆烂摆成行为艺术",
+  ZHX: "抽象到需要注释", WEN: "正经到像教科书成精"
+};
+const ROAST_LOW = {
+  YWP: "对美色完全免疫", QXY: "清心失败现场",
+  SNB: "社交电量为零", SHK: "其实也能聊两句",
+  JUJ: "卷不太动", BAL: "躺不太平",
+  ZHX: "偶尔也当正常人", WEN: "偶尔也会离谱一下"
+};
+const ROAST_COMBO = {
+  "YWP|BAL": "想得多，动得少，节能型人生。",
+  "JUJ|BAL": "嘴上卷王，身体躺平，薛定谔的奋斗。",
+  "SNB|SHK": "线上线下两个物种，切换靠网速。",
+  "ZHX|WEN": "又抽象又正经，量子叠加态人类。",
+  "YWP|QXY": "又色又佛，矛盾文学奖预备役。",
+  "ZHX|JUJ": "卷得很抽象，KPI 像行为艺术。"
+};
+
+function getRoastLine(scores) {
+  var maxK = "ZHX", minK = "WEN", maxV = -1, minV = 101;
+  DIMENSIONS.forEach(function (d) {
+    var v = scores[d.key] || 0;
+    if (v > maxV) { maxV = v; maxK = d.key; }
+    if (v < minV) { minV = v; minK = d.key; }
+  });
+  if (maxK === minK) return "八极拉满平衡，你大概是天选中庸人。";
+  return ROAST_COMBO[maxK + "|" + minK]
+    || ROAST_HIGH[maxK] + "，但" + ROAST_LOW[minK] + "。"
+}
+
 const TAG_RULES = {
   single: [
-    { dimension: "HOR", min: 80, tag: "LSP" },
-    { dimension: "WBD", min: 80, tag: "混沌邪恶" },
-    { dimension: "SNL", min: 80, tag: "社交恐怖分子" },
-    { dimension: "BLZ", min: 80, tag: "摆烂之王" },
-    { dimension: "PXC", min: 80, tag: "普信天花板" },
-    { dimension: "NJD", min: 80, tag: "卷王之王" },
-    { dimension: "ZTD", min: 80, tag: "嘴替本替" },
-    { dimension: "ZHN", min: 80, tag: "抽象带师" }
+    { dimension: "YWP", min: 88, tag: "LSP本尊" },
+    { dimension: "YWP", min: 72, tag: "LSP" },
+    { dimension: "QXY", min: 88, tag: "清心圣人" },
+    { dimension: "SNB", min: 88, tag: "社交核弹" },
+    { dimension: "SNB", min: 72, tag: "社交恐怖分子" },
+    { dimension: "SHK", min: 88, tag: "社恐终末期" },
+    { dimension: "JUJ", min: 88, tag: "人间卷心菜" },
+    { dimension: "JUJ", min: 72, tag: "卷王之王" },
+    { dimension: "BAL", min: 88, tag: "摆烂界天花板" },
+    { dimension: "BAL", min: 72, tag: "摆烂之王" },
+    { dimension: "ZHX", min: 88, tag: "国家级抽象运动员" },
+    { dimension: "ZHX", min: 72, tag: "抽象带师" },
+    { dimension: "WEN", min: 88, tag: "正经到发光" },
+    { dimension: "YWP", max: 18, tag: "心如止水" },
+    { dimension: "SHK", max: 18, tag: "线下隐身人" },
+    { dimension: "JUJ", max: 18, tag: "卷不动星人" },
+    { dimension: "ZHX", max: 18, tag: "人类普通样本" }
   ],
   combo: [
-    {
-      conditions: [{ dimension: "HOR", min: 70 }, { dimension: "WBD", min: 70 }],
-      tag: "危险人物"
-    },
-    {
-      conditions: [{ dimension: "BLZ", min: 70 }, { dimension: "SNL", max: 30 }],
-      tag: "社恐废物"
-    },
-    {
-      conditions: [{ dimension: "PXC", min: 70 }, { dimension: "NJD", max: 30 }],
-      tag: "快乐傻瓜"
-    },
-    {
-      conditions: [{ dimension: "ZTD", min: 70 }, { dimension: "ZHN", min: 70 }],
-      tag: "互联网嘴替"
-    },
-    {
-      conditions: [
-        { dimension: "HOR", max: 30 },
-        { dimension: "WBD", max: 30 },
-        { dimension: "BLZ", max: 30 }
-      ],
-      tag: "正常人类(稀有)"
-    }
+    { conditions: [{ dimension: "YWP", max: 32 }, { dimension: "ZHX", max: 32 }, { dimension: "BAL", max: 32 }, { dimension: "SNB", max: 32 }], tag: "正常人类(极稀有)" },
+    { conditions: [{ dimension: "YWP", max: 38 }, { dimension: "ZHX", max: 38 }, { dimension: "BAL", max: 38 }], tag: "正常人类(稀有)" },
+    { conditions: [{ dimension: "YWP", min: 72 }, { dimension: "ZHX", min: 72 }], tag: "危险又抽象" },
+    { conditions: [{ dimension: "JUJ", min: 46 }, { dimension: "JUJ", max: 54 }], tag: "卷躺拉锯战" },
+    { conditions: [{ dimension: "SNB", min: 46 }, { dimension: "SNB", max: 54 }], tag: "社牛社恐二象性" },
+    { conditions: [{ dimension: "YWP", min: 70 }, { dimension: "BAL", min: 70 }], tag: "好色但懒" },
+    { conditions: [{ dimension: "JUJ", min: 72 }, { dimension: "QXY", min: 70 }], tag: "卷得很佛系" },
+    { conditions: [{ dimension: "ZHX", min: 46 }, { dimension: "ZHX", max: 54 }], tag: "抽象正经叠加态" },
+    { conditions: [{ dimension: "SNB", min: 70 }, { dimension: "ZHX", min: 70 }], tag: "现场整活人" },
+    { conditions: [{ dimension: "SHK", min: 70 }, { dimension: "ZHX", min: 70 }], tag: "暗网冲浪手" },
+    { conditions: [{ dimension: "YWP", min: 65 }, { dimension: "SNB", min: 65 }], tag: "社交花蝴蝶" },
+    { conditions: [{ dimension: "JUJ", min: 78 }, { dimension: "BAL", max: 22 }], tag: "卷王中的卷王" },
+    { conditions: [{ dimension: "QXY", min: 70 }, { dimension: "WEN", min: 70 }], tag: "人间清醒套餐" },
+    { conditions: [{ dimension: "BAL", min: 72 }, { dimension: "SHK", min: 72 }], tag: "躺平式社恐" },
+    { conditions: [{ dimension: "ZHX", min: 68 }, { dimension: "JUJ", min: 68 }], tag: "抽象卷怪" },
+    { conditions: [{ dimension: "YWP", min: 65 }, { dimension: "JUJ", max: 35 }], tag: "恋爱脑不卷事业" }
   ]
 };
 
-/**
- * 人格标签 → emoji 数组（长度 2～4，针对标签气质；展示时再拼副标签，最多凑满 4 个）
- * 彩蛋 5 个 emoji：见 getResultEmojiString 内 shouldEasterFiveEmoji
- */
 const TAG_EMOJI_LIST = {
+  "LSP本尊": ["😏", "🤓", "🔥"],
   LSP: ["😏", "🤓"],
-  混沌邪恶: ["👿", "🤪", "🌀", "😈"],
+  清心圣人: ["🧊", "🌿", "🙏"],
+  "社交核弹": ["🤗", "💣", "😁"],
   社交恐怖分子: ["🤗", "😁", "🎤"],
-  摆烂之王: ["🥱", "🛋️"],
-  普信天花板: ["😎", "🤳", "✨", "🦚"],
+  社恐终末期: ["🙈", "🫥", "🔇"],
+  "人间卷心菜": ["📚", "🔥", "💀"],
   卷王之王: ["📚", "🔥"],
-  嘴替本替: ["😼", "🗣️", "💢"],
-  抽象带师: ["👾", "🤣", "🐱‍🚀"],
-  危险人物: ["👿", "😏"],
-  社恐废物: ["🙈", "😶", "🫥"],
-  快乐傻瓜: ["😊", "🤪", "🎉"],
-  互联网嘴替: ["😼", "📱"],
+  "摆烂界天花板": ["🥱", "🛋️", "💤"],
+  摆烂之王: ["🥱", "🛋️"],
+  "国家级抽象运动员": ["👾", "🏅", "🤣"],
+  抽象带师: ["👾", "🤣"],
+  正经到发光: ["📋", "✨", "🧐"],
+  心如止水: ["🧊", "🌿"],
+  线下隐身人: ["🫥", "🌫️"],
+  卷不动星人: ["🪫", "😮‍💨"],
+  人类普通样本: ["🙂", "📎"],
+  "正常人类(极稀有)": ["🤓", "✅", "🌿", "🦄"],
   "正常人类(稀有)": ["🤓", "✅", "🌿"],
+  危险又抽象: ["👿", "🌀"],
+  卷躺拉锯战: ["🤔", "📦", "⚖️"],
+  社牛社恐二象性: ["⚛️", "🗣️", "🙈"],
+  抽象正经叠加态: ["🎪", "📋", "🔬"],
+  "好色但懒": ["😏", "🛋️"],
+  卷得很佛系: ["📿", "📚"],
+  又癫又稳: ["🎪", "📋"],
+  现场整活人: ["🎤", "🤡"],
+  暗网冲浪手: ["🕶️", "🌀"],
+  社交花蝴蝶: ["🦋", "💃"],
+  "卷王中的卷王": ["📚", "👑"],
+  人间清醒套餐: ["🧠", "🧊"],
+  躺平式社恐: ["🛋️", "🙈"],
+  抽象卷怪: ["👾", "📈"],
+  "恋爱脑不卷事业": ["💘", "🛌"],
   潜在LSP: ["😊", "👀"],
-  隐藏怪人: ["👽", "🤔", "🧪", "🔬"],
-  社交达人: ["🤗", "😁"],
-  摆烂预备役: ["🥱", "📺", "🍿"],
-  有点自信: ["😎", "🙂"],
-  卷的胚子: ["📈", "😰", "☕"],
-  嘴上功夫: ["😼", "💬", "⚡"],
-  整活萌新: ["🤣", "🎪"]
+  隐藏社牛: ["🤫", "🎭"],
+  摆烂预备役: ["🥱", "📺"],
+  卷的胚子: ["📈", "😰"],
+  抽象萌新: ["🤣", "🎪"],
+  正经预备役: ["📋", "🙂"]
 };
 
 const EMOJI_EASTER_FIVE = ["🎲", "🤹", "✨", "🌈", "🦄"];
 
 function shouldEasterFiveEmoji(tags, gender, zodiac) {
   if (!tags || !tags.length) return false;
-  if (tags.indexOf("正常人类(稀有)") !== -1) return true;
+  if (tags.indexOf("正常人类(稀有)") !== -1 || tags.indexOf("正常人类(极稀有)") !== -1) return true;
   if (gender === "女" && zodiac === "双子座") return true;
   return false;
 }
@@ -770,86 +307,167 @@ function getResultEmojiString(tags, gender, zodiac) {
   gender = gender || "不愿透露";
   zodiac = zodiac || "未知";
   if (!tags || !tags.length) return "🤣 😊";
-  if (shouldEasterFiveEmoji(tags, gender, zodiac)) {
-    return EMOJI_EASTER_FIVE.join(" ");
-  }
+  if (shouldEasterFiveEmoji(tags, gender, zodiac)) return EMOJI_EASTER_FIVE.join(" ");
   var mainArr = TAG_EMOJI_LIST[tags[0]];
   if (!mainArr || !mainArr.length) mainArr = ["🤣", "😊"];
   var out = mainArr.slice();
   for (var i = 1; i < tags.length && out.length < 4; i++) {
     var sub = TAG_EMOJI_LIST[tags[i]];
-    if (sub && sub.length) {
-      var e = sub[0];
-      if (out.indexOf(e) === -1) out.push(e);
-    }
+    if (sub && sub.length) { var e = sub[0]; if (out.indexOf(e) === -1) out.push(e); }
   }
   return out.join(" ");
 }
 
-/** 八维倍率工具：单维合成后限制在 [PROFILE_MULT_MIN, PROFILE_MULT_MAX] */
 const PROFILE_MULT_MIN = 0.7;
 const PROFILE_MULT_MAX = 1.3;
 
 function neutralDimMod() {
-  var o = {};
-  DIMENSIONS.forEach(function (d) {
-    o[d.key] = 1;
-  });
-  return o;
+  var o = {}; DIMENSIONS.forEach(function (d) { o[d.key] = 1; }); return o;
 }
 
-function dimMod(hor, wbd, snl, blz, pxc, njd, ztd, zhn) {
-  return { HOR: hor, WBD: wbd, SNL: snl, BLZ: blz, PXC: pxc, NJD: njd, ZTD: ztd, ZHN: zhn };
+function dimMod8(ywp, qxy, snb, shk, juj, bal, zhx, wen) {
+  return { YWP: ywp, QXY: qxy, SNB: snb, SHK: shk, JUJ: juj, BAL: bal, ZHX: zhx, WEN: wen };
 }
 
 const GENDER_DIM_MOD = {
-  男: dimMod(1.08, 1.0, 0.96, 1.02, 1.0, 1.06, 0.94, 1.04),
-  女: dimMod(0.94, 1.02, 1.08, 0.98, 1.04, 0.92, 1.06, 0.98),
+  男: dimMod8(1.06, 0.96, 0.96, 1.02, 1.05, 1.0, 1.02, 0.98),
+  女: dimMod8(0.96, 1.04, 1.06, 0.94, 0.96, 1.02, 1.0, 1.0),
   其他: neutralDimMod(),
   不愿透露: neutralDimMod()
 };
 
 const ZODIAC_DIM_MOD = {
   未知: neutralDimMod(),
-  白羊座: dimMod(1.1, 0.92, 1.12, 0.9, 1.05, 1.0, 0.95, 1.08),
-  金牛座: dimMod(0.92, 0.95, 0.9, 1.15, 0.95, 0.94, 0.92, 0.9),
-  双子座: dimMod(1.0, 1.18, 1.14, 0.88, 1.0, 0.9, 1.1, 1.2),
-  巨蟹座: dimMod(0.95, 1.0, 1.08, 1.06, 0.92, 0.88, 0.9, 0.94),
-  狮子座: dimMod(1.06, 1.0, 1.18, 0.92, 1.2, 1.04, 1.0, 1.1),
-  处女座: dimMod(0.9, 1.08, 0.88, 1.0, 0.88, 1.2, 1.12, 0.92),
-  天秤座: dimMod(1.04, 0.95, 1.15, 0.95, 1.1, 0.92, 1.0, 1.0),
-  天蝎座: dimMod(1.12, 1.15, 0.9, 0.95, 0.95, 1.1, 1.18, 1.0),
-  射手座: dimMod(1.05, 1.0, 1.2, 0.9, 1.08, 0.9, 0.95, 1.15),
-  摩羯座: dimMod(0.88, 0.9, 0.88, 1.0, 0.9, 1.25, 0.95, 0.88),
-  水瓶座: dimMod(0.95, 1.2, 1.05, 1.0, 1.0, 0.88, 1.0, 1.22),
-  双鱼座: dimMod(1.08, 1.1, 1.0, 1.12, 0.92, 0.85, 0.88, 1.1)
+  白羊座: dimMod8(1.08, 0.92, 1.1, 0.9, 1.05, 0.92, 1.06, 0.92),
+  金牛座: dimMod8(0.94, 1.02, 0.92, 1.0, 0.96, 1.08, 0.9, 1.04),
+  双子座: dimMod8(1.0, 0.98, 1.12, 0.88, 0.92, 0.94, 1.14, 0.92),
+  巨蟹座: dimMod8(1.02, 1.04, 1.0, 1.06, 0.9, 1.04, 0.94, 1.0),
+  狮子座: dimMod8(1.06, 0.94, 1.14, 0.9, 1.0, 0.92, 1.08, 0.92),
+  处女座: dimMod8(0.92, 1.06, 0.9, 1.02, 1.12, 1.0, 0.94, 1.1),
+  天秤座: dimMod8(1.04, 0.96, 1.1, 0.94, 0.94, 0.96, 1.0, 1.02),
+  天蝎座: dimMod8(1.1, 0.9, 0.92, 1.0, 1.06, 0.96, 1.0, 0.98),
+  射手座: dimMod8(1.06, 0.94, 1.16, 0.88, 0.92, 0.9, 1.1, 0.92),
+  摩羯座: dimMod8(0.9, 1.04, 0.88, 1.04, 1.18, 0.96, 0.88, 1.06),
+  水瓶座: dimMod8(0.98, 0.96, 1.04, 0.96, 0.9, 1.0, 1.16, 0.92),
+  双鱼座: dimMod8(1.08, 1.0, 1.0, 1.04, 0.88, 1.06, 1.02, 0.96)
 };
+
+function clampMod(m) {
+  if (m < PROFILE_MULT_MIN) return PROFILE_MULT_MIN;
+  if (m > PROFILE_MULT_MAX) return PROFILE_MULT_MAX;
+  return m;
+}
 
 function applyProfileModifiers(rawScores, gender, zodiac) {
   var g = GENDER_DIM_MOD[gender] || GENDER_DIM_MOD["不愿透露"];
   var z = ZODIAC_DIM_MOD[zodiac] || ZODIAC_DIM_MOD["未知"];
   var out = {};
-  DIMENSIONS.forEach(function (d) {
-    var gm = g[d.key] != null ? g[d.key] : 1;
-    var zm = z[d.key] != null ? z[d.key] : 1;
-    var m = gm * zm;
-    if (m < PROFILE_MULT_MIN) m = PROFILE_MULT_MIN;
-    if (m > PROFILE_MULT_MAX) m = PROFILE_MULT_MAX;
-    var v = Math.round((rawScores[d.key] || 0) * m);
-    if (v < 0) v = 0;
-    if (v > 100) v = 100;
-    out[d.key] = v;
+  BIPOLAR_PAIRS.forEach(function (pair) {
+    var aKey = pair.poleA.key;
+    var bKey = pair.poleB.key;
+    var ma = clampMod((g[aKey] != null ? g[aKey] : 1) * (z[aKey] != null ? z[aKey] : 1));
+    var mb = clampMod((g[bKey] != null ? g[bKey] : 1) * (z[bKey] != null ? z[bKey] : 1));
+    var a = Math.round((rawScores[aKey] || 0) * ma);
+    var b = Math.round((rawScores[bKey] || 0) * mb);
+    var s = a + b;
+    if (s <= 0) {
+      out[aKey] = 50;
+      out[bKey] = 50;
+    } else {
+      out[aKey] = Math.round(a / s * 100);
+      out[bKey] = 100 - out[aKey];
+    }
   });
   return out;
 }
 
 const COMMENTS = {
-  HOR: { low: "清心寡欲，四大皆空", mid: "正常人类，偶尔心动", high: "眼睛不知道往哪放" },
-  WBD: { low: "思维正常，人间清醒", mid: "偶尔脑洞大开", high: "脑回路常人难以理解" },
-  SNL: { low: "社恐本恐，不想出门", mid: "看情况社交", high: "出门买菜都能交三个朋友" },
-  BLZ: { low: "卷王本王，永动机", mid: "偶尔躺一躺", high: "能躺着绝不坐着" },
-  PXC: { low: "我不配.jpg", mid: "有点自信但不多", high: "虽然普通但就是很自信" },
-  NJD: { low: "佛系青年，随缘", mid: "偶尔卷一卷", high: "看到别人努力就焦虑" },
-  ZTD: { low: "嘴笨选手，吵架必输", mid: "看情况发挥", high: "说话能让人三天睡不着" },
-  ZHN: { low: "平淡如水，岁月静好", mid: "偶尔整点小活", high: "每天都在刷新人类下限" }
+  YWP: [
+    { max: 15, text: "对美色与冲动基本免疫" },
+    { max: 30, text: "清心寡欲，四大皆空" },
+    { max: 50, text: "偶尔心动，总体可控" },
+    { max: 70, text: "眼睛经常有自己的想法" },
+    { max: 85, text: "欲望侧明显占上风" },
+    { max: 100, text: "人形雷达，扫射全场" }
+  ],
+  QXY: [
+    { max: 15, text: "清心失败，冲动在线" },
+    { max: 30, text: "偶尔破功，马上反省" },
+    { max: 50, text: "一半一半，拉扯中" },
+    { max: 70, text: "比较克制，体面人" },
+    { max: 85, text: "很能忍，像修了闭口禅" },
+    { max: 100, text: "清心寡欲本欲，别人色你不色" }
+  ],
+  SNB: [
+    { max: 15, text: "社交电量常年红色" },
+    { max: 30, text: "能躲则躲，出门像出征" },
+    { max: 50, text: "看场合，熟了才放飞" },
+    { max: 70, text: "爱聊天，气氛组预备" },
+    { max: 85, text: "出门就能交朋友" },
+    { max: 100, text: "全场焦点，氧气都被你吸走" }
+  ],
+  SHK: [
+    { max: 15, text: "其实没那么恐，装的" },
+    { max: 30, text: "线下会紧张，线上能打字" },
+    { max: 50, text: "一半一半，看脸看心情" },
+    { max: 70, text: "比较社恐，熟人除外" },
+    { max: 85, text: "生人勿近，熟人请预约" },
+    { max: 100, text: "社恐本恐，出门需要心理建设" }
+  ],
+  JUJ: [
+    { max: 15, text: "卷不太动，身体诚实" },
+    { max: 30, text: "偶尔冲刺，经常休息" },
+    { max: 50, text: "佛卷交替，薛定谔奋斗" },
+    { max: 70, text: "比较能卷，焦虑在线" },
+    { max: 85, text: "卷成习惯，停下来会慌" },
+    { max: 100, text: "卷心菜成精，不卷不舒服" }
+  ],
+  BAL: [
+    { max: 15, text: "其实躺不太平，别装了" },
+    { max: 30, text: "偶尔摆，马上焦虑" },
+    { max: 50, text: "摆卷五五开" },
+    { max: 70, text: "能躺绝不坐" },
+    { max: 85, text: "床以外都是远方" },
+    { max: 100, text: "摆烂界钉子户，沙发成精" }
+  ],
+  ZHX: [
+    { max: 15, text: "偶尔离谱一下" },
+    { max: 30, text: "脑洞有，但收得住" },
+    { max: 50, text: "间歇性抽象" },
+    { max: 70, text: "经常让人接不住梗" },
+    { max: 85, text: "人类理解边界外试探" },
+    { max: 100, text: "互联网非物质文化遗产" }
+  ],
+  WEN: [
+    { max: 15, text: "正经人面具戴不太住" },
+    { max: 30, text: "大事上靠谱，小事上离谱" },
+    { max: 50, text: "看场合切换人格" },
+    { max: 70, text: "比较稳重，像成年人" },
+    { max: 85, text: "靠谱到像班长成精" },
+    { max: 100, text: "行走的规章制度，离谱绝缘" }
+  ]
+};
+
+function getComment(dimension, score) {
+  var tiers = COMMENTS[dimension];
+  if (!tiers || !tiers.length) return "";
+  for (var i = 0; i < tiers.length; i++) {
+    if (score <= tiers[i].max) return tiers[i].text;
+  }
+  return tiers[tiers.length - 1].text;
+}
+
+const ZODIAC_ROLE = {
+  白羊座: { YWP: "恋爱脑突击队长", QXY: "冲动克制失败户", SNB: "社交发动机", SHK: "线下怂线上凶", JUJ: "热血卷王", BAL: "叛逆躺平王", ZHX: "疯批冒险家", WEN: "嘴硬正经人" },
+  金牛座: { YWP: "闷骚型选手", QXY: "佛系养生家", SNB: "慢热社交家", SHK: "宅系守门员", JUJ: "细水长流卷", BAL: "享乐主义哲学家", ZHX: "低调整活王", WEN: "稳重体面人" },
+  双子座: { YWP: "多情种本种", QXY: "间歇性出家", SNB: "社交变色龙", SHK: "薛定谔社恐", JUJ: "焦虑双面人", BAL: "间歇性摆烂", ZHX: "抽象创始人", WEN: "精分正经人" },
+  巨蟹座: { YWP: "恋家型痴情鬼", QXY: "温柔克制派", SNB: "暖心社交王", SHK: "窝里横外面怂", JUJ: "为爱发电卷", BAL: "情绪化躺平", ZHX: "居家整活大师", WEN: "靠谱小家长" },
+  狮子座: { YWP: "霸道总裁体质", QXY: "高贵克制（装的）", SNB: "天生 C 位", SHK: "舞台下社恐", JUJ: "王者级内卷", BAL: "高贵地摆烂", ZHX: "舞台之王", WEN: "体面代言人" },
+  处女座: { YWP: "挑剔型恋爱脑", QXY: "自律苦行僧", SNB: "精致社交家", SHK: "社交节能模式", JUJ: "精密卷王", BAL: "摆不动的命", ZHX: "精确整活师", WEN: "细节控本控" },
+  天秤座: { YWP: "颜控代言人", QXY: "气质克制派", SNB: "社交外交官", SHK: "选择性社恐", JUJ: "犹豫型内卷", BAL: "纠结到躺平", ZHX: "优雅抽象", WEN: "和平使者（表面）" },
+  天蝎座: { YWP: "深情+危险", QXY: "隐忍克制王", SNB: "冷酷社交手", SHK: "暗处观察员", JUJ: "暗卷之王", BAL: "战略性躺平", ZHX: "腹黑整活家", WEN: "低调靠谱怪" },
+  射手座: { YWP: "四处留情的风", QXY: "自由佛系", SNB: "快乐传染源", SHK: "随缘社恐", JUJ: "冲刺型选手", BAL: "自由式摆烂", ZHX: "天生整活体质", WEN: "直球体面人" },
+  摩羯座: { YWP: "工作狂恋爱模式", QXY: "苦行僧预备役", SNB: "严肃社交达人", SHK: "冷面社恐", JUJ: "内卷之神", BAL: "摆不动的命", ZHX: "冷面整活人", WEN: "卷王正经人" },
+  水瓶座: { YWP: "外星恋爱脑", QXY: "不在乎世俗", SNB: "话题制造机", SHK: "社交实验体", JUJ: "反向内卷", BAL: "宇宙级摆烂", ZHX: "实验性抽象大师", WEN: "冷幽默正经" },
+  双鱼座: { YWP: "恋爱脑海洋馆", QXY: "自怜式清心", SNB: "共情社交王", SHK: "情绪化社恐", JUJ: "为梦想焦虑", BAL: "情绪化摆烂", ZHX: "浪漫整活师", WEN: "温柔正经人" }
 };

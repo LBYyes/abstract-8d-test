@@ -156,29 +156,26 @@
   }
 
   function calculateScores() {
-    const sums = {};
-    const counts = {};
-    DIMENSIONS.forEach(function (d) {
-      sums[d.key] = 0;
-      counts[d.key] = 0;
-    });
-
+    var sums = [0, 0, 0, 0];
+    var counts = [0, 0, 0, 0];
     sessionQuestions.forEach(function (q, i) {
       var ai = answers[i];
       if (typeof ai !== "number" || isNaN(ai) || ai < 0) return;
       var opt = q.options[ai];
-      if (!opt) return;
-      sums[q.dimension] += opt.score;
-      counts[q.dimension] += 1;
+      if (!opt || typeof opt.v !== "number") return;
+      var pi = q.pair;
+      if (pi < 0 || pi > 3) return;
+      sums[pi] += opt.v;
+      counts[pi]++;
     });
-
-    const scores = {};
-    DIMENSIONS.forEach(function (d) {
-      var c = counts[d.key];
-      scores[d.key] = c > 0 ? Math.round(sums[d.key] / (c * 100) * 100) : 0;
+    var pairMeans = [0, 1, 2, 3].map(function (pi) {
+      var c = counts[pi];
+      if (!c) return 50;
+      return Math.round(sums[pi] / c);
     });
-
-    return scores;
+    return typeof pairMeansToScores === "function"
+      ? pairMeansToScores(pairMeans)
+      : {};
   }
 
   function allAnswered() {
